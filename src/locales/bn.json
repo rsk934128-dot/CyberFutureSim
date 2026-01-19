@@ -58,5 +58,18 @@
   "riskTrend": "ঝুঁকির প্রবণতা",
   "scenario-ai-phishing": "AI-সহায়ক ফিশিং",
   "scenario-quantum-hacking": "কোয়ান্টাম হ্যাকিং",
-  "scenario-cyber-defense": "সাইবার ডিফেন্স"
+  "scenario-cyber-defense": "সাইবার ডিফেন্স",
+  "allTimeSummary": "সার্বক্ষণিক সারাংশ",
+  "totalRuns": "মোট রান",
+  "avgPeakRisk": "গড় সর্বোচ্চ ঝুঁকি",
+  "avgScenarioDuration": "গড় সময়কাল",
+  "runHistory": "রানের ইতিহাস",
+  "selectRun": "বিস্তারিত দেখতে একটি রান নির্বাচন করুন",
+  "noRuns": "এখনও কোন সিমুলেশন রান রেকর্ড করা হয়নি।",
+  "runDetails": "রানের বিবরণ",
+  "movingAverage": "চলমান গড়",
+  "exportSummaryCsv": "সারাংশ এক্সপোর্ট (CSV)",
+  "exportSummaryPdf": "সারাংশ এক্সপোর্ট (PDF)",
+  "exportAuditCsv": "শেষ রানের অডিট এক্সপোর্ট (CSV)",
+  "exportAuditJson": "শেষ রানের অডিট এক্সপোর্ট (JSON)"
 }

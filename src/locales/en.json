@@ -58,5 +58,18 @@
   "riskTrend": "Risk Trend",
   "scenario-ai-phishing": "AI-assisted Phishing",
   "scenario-quantum-hacking": "Quantum Hacking",
-  "scenario-cyber-defense": "Cyber Defense"
+  "scenario-cyber-defense": "Cyber Defense",
+  "allTimeSummary": "All-Time Summary",
+  "totalRuns": "Total Runs",
+  "avgPeakRisk": "Avg. Peak Risk",
+  "avgScenarioDuration": "Avg. Duration",
+  "runHistory": "Run History",
+  "selectRun": "Select a run to see details",
+  "noRuns": "No simulation runs recorded yet.",
+  "runDetails": "Run Details",
+  "movingAverage": "Moving Average",
+  "exportSummaryCsv": "Export Summary (CSV)",
+  "exportSummaryPdf": "Export Summary (PDF)",
+  "exportAuditCsv": "Export Last Run Audit (CSV)",
+  "exportAuditJson": "Export Last Run Audit (JSON)"
 }

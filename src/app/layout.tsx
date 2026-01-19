@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { ThemeProvider } from '@/lib/theme-provider';
-import { I18nProvider } from '@/lib/i18n';
 import { Toaster } from '@/components/ui/toaster';
+import { Providers } from './providers';
 
 export const metadata: Metadata = {
   title: 'CyberFutureSim',
@@ -25,12 +24,10 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <I18nProvider>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-            {children}
-            <Toaster />
-          </ThemeProvider>
-        </I18nProvider>
+        <Providers>
+          {children}
+          <Toaster />
+        </Providers>
       </body>
     </html>
   );
