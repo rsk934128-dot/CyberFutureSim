@@ -3,6 +3,16 @@
 > A governance-ready simulation platform demonstrating future offensive & defensive cyber scenarios  
 > with real-time analytics, audit trails, and investor-grade reporting.
 
+<div align="center">
+
+![Phase](https://img.shields.io/badge/Phase-2.1-brightgreen.svg?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)
+![Framework](https://img.shields.io/badge/Framework-Next.js-black.svg?style=for-the-badge&logo=next.js)
+![Language](https://img.shields.io/badge/Language-TypeScript-blue.svg?style=for-the-badge&logo=typescript)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen.svg?style=for-the-badge)
+
+</div>
+
 ---
 
 # 📌 Table of Contents
