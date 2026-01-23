@@ -10,9 +10,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslation } from '@/lib/i18n';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, ShieldCheck } from 'lucide-react';
 import { generateScenarioAction } from '@/app/actions';
-import type { GeneratedScenarioOutput } from '@/ai/flows/scenario-generator-flow';
+import type { ScenarioEngineOutput } from '@/ai/flows/scenario-generator-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -29,7 +29,7 @@ export default function GenerateScenarioPage() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<GeneratedScenarioOutput | null>(null);
+  const [result, setResult] = useState<ScenarioEngineOutput | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -162,11 +162,20 @@ export default function GenerateScenarioPage() {
               </div>
             )}
             {result && (
-              <Card className="h-full">
-                <CardContent className="p-4">
-                  <Textarea readOnly value={JSON.stringify(result, null, 2)} className="h-[28rem] font-code text-xs bg-muted/30" />
-                </CardContent>
-              </Card>
+              <div className="space-y-4">
+                <Card className="h-full">
+                  <CardContent className="p-4">
+                    <Textarea readOnly value={JSON.stringify(result.scenario, null, 2)} className="h-[28rem] font-code text-xs bg-muted/30" />
+                  </CardContent>
+                </Card>
+                <div className="flex items-start gap-3 rounded-lg border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-200/80">
+                   <ShieldCheck className="h-5 w-5 flex-shrink-0 text-green-400" />
+                   <p>
+                    <span className="font-semibold text-green-300">Why This Is Safe:</span> This scenario is generated using abstract risk models and does not contain real-world attack instructions, code, or exploits. Its purpose is for training and risk awareness only. 
+                    Policy version: {result.metadata.policyVersion}.
+                   </p>
+                </div>
+              </div>
             )}
              {!isLoading && !result && (
               <div className="flex items-center justify-center h-full text-center text-muted-foreground rounded-lg border border-dashed bg-card/40 p-8">

@@ -8,7 +8,7 @@ import {
 import {
   generateScenario as generateScenarioFlow,
   ScenarioGenerationInputSchema,
-  type GeneratedScenarioOutput,
+  type ScenarioEngineOutput,
   type ScenarioGenerationInput,
 } from '@/ai/flows/scenario-generator-flow';
 import { z } from 'zod';
@@ -38,7 +38,7 @@ export async function generatePhishingEmail(
 
 export async function generateScenarioAction(
   input: ScenarioGenerationInput
-): Promise<{ success: true; data: GeneratedScenarioOutput } | { success: false; error: string }> {
+): Promise<{ success: true; data: ScenarioEngineOutput } | { success: false; error: string }> {
   const parsedInput = ScenarioGenerationInputSchema.safeParse(input);
   if (!parsedInput.success) {
     return { success: false, error: parsedInput.error.message };

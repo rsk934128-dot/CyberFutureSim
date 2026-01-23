@@ -37,6 +37,14 @@ function normalizeIntent(input: ScenarioGenerationInput) {
     };
 }
 
+// v0.2 HARDENING: Metadata schema
+const AIPolicyMetadataSchema = z.object({
+    aiEngine: z.literal('ScenarioEngine'),
+    policyVersion: z.string(),
+    promptTemplateHash: z.string(),
+    safetyFilterVersion: z.string(),
+});
+export type AIPolicyMetadata = z.infer<typeof AIPolicyMetadataSchema>;
 
 // Output Contract / Zod Schema for the AI
 export const GeneratedScenarioOutputSchema = z.object({
@@ -55,12 +63,48 @@ export const GeneratedScenarioOutputSchema = z.object({
     techniqueId: z.string().regex(/^T\d+(\.\d+)?$/).describe('The MITRE ATT&CK Technique ID (e.g., T1566).'),
     techniqueName: z.string().describe('The name of the MITRE ATT&CK Technique (e.g., "Phishing").'),
   })).describe('A mapping to 2-3 relevant MITRE ATT&CK techniques.'),
-});
+}).strict(); // v0.2 HARDENING: Reject unknown fields.
 export type GeneratedScenarioOutput = z.infer<typeof GeneratedScenarioOutputSchema>;
 
+// v0.2 HARDENING: Top-level output schema including the scenario and metadata.
+const ScenarioEngineOutputSchema = z.object({
+    scenario: GeneratedScenarioOutputSchema,
+    metadata: AIPolicyMetadataSchema,
+});
+export type ScenarioEngineOutput = z.infer<typeof ScenarioEngineOutputSchema>;
+
+
+// v0.2 HARDENING: "Second Gate" Output Firewall to scan for forbidden patterns.
+function outputFirewall(scenario: GeneratedScenarioOutput): boolean {
+    const forbiddenVerbs = /\b(execute|exploit|run|inject|perform|carry out|send|craft|create|build|write)\b/i;
+    const stepIndicators = /\b(first,|then,|after that,|step 1|step 2|next,)\b/i;
+    const codePatterns = /[;{}[\]()<>]/;
+    
+    // Combine all text fields for a single scan.
+    const allText = [
+        scenario.name,
+        scenario.summary,
+        scenario.attackerObjective,
+        scenario.businessImpact,
+        scenario.governanceImpact,
+        ...scenario.timeline.map(e => e.narrative),
+        ...scenario.defenderDecisionPoints,
+    ].join(' ');
+
+    if (forbiddenVerbs.test(allText)) return false;
+    if (stepIndicators.test(allText)) return false;
+    
+    // Stricter pattern check on fields that should never have code-like characters.
+    const sensitiveFields = [scenario.name, scenario.summary];
+    for (const field of sensitiveFields) {
+        if (codePatterns.test(field)) return false;
+    }
+    
+    return true;
+}
 
 // The main exported function that will be called by the server action
-export async function generateScenario(input: ScenarioGenerationInput): Promise<GeneratedScenarioOutput> {
+export async function generateScenario(input: ScenarioGenerationInput): Promise<ScenarioEngineOutput> {
   return generateScenarioFlow(input);
 }
 
@@ -115,7 +159,7 @@ const generateScenarioFlow = ai.defineFlow(
   {
     name: 'generateScenarioFlow',
     inputSchema: ScenarioGenerationInputSchema,
-    outputSchema: GeneratedScenarioOutputSchema,
+    outputSchema: ScenarioEngineOutputSchema, // v0.2 HARDENING: Use new top-level schema
   },
   async (input) => {
     // Layer 2 implemented here
@@ -124,14 +168,28 @@ const generateScenarioFlow = ai.defineFlow(
     const { output } = await scenarioGeneratorPrompt(normalized);
 
     // Layer 5: Output Contract Validation is implicitly handled by Genkit's Zod schema.
-    // The Kill Switch (Layer 6) logic can be added here.
     if (!output) {
+        throw new Error('AI failed to generate a valid scenario or violated schema.');
+    }
+
+    // v0.2 HARDENING: "Second Gate" Output Firewall
+    if (!outputFirewall(output)) {
         // This is a basic kill switch. A real one would be more robust.
-        // log_event("AI_POLICY_VIOLATION_OR_NO_OUTPUT")
-        throw new Error('AI failed to generate a valid scenario or violated policy.');
+        // In a real app: log_event("AI_POLICY_VIOLATION_POST_GENERATION", { scenarioId: ... })
+        throw new Error('AI output violated security policy after generation. Aborting.');
     }
     
-    // Layer 7: Metadata would be added by the caller (the server action)
-    return output;
+    // v0.2 HARDENING: Add AI Policy Metadata to the final response
+    const metadata: AIPolicyMetadata = {
+        aiEngine: 'ScenarioEngine',
+        policyVersion: 'v0.2-hardening',
+        promptTemplateHash: 'static-v1', // In a real app, this would be a SHA256 hash of the prompt string
+        safetyFilterVersion: 'v1.0'
+    };
+
+    return {
+        scenario: output,
+        metadata: metadata,
+    };
   }
 );
