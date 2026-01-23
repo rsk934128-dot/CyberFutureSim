@@ -11,8 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslation } from '@/lib/i18n';
 import { Loader2, Sparkles } from 'lucide-react';
-import type { ScenarioBlueprint } from '@/lib/scenarios/schema';
-import { generateScenario, ScenarioGenerationParams } from '@/lib/scenarios/generator';
+import { generateScenarioAction } from '@/app/actions';
+import type { GeneratedScenarioOutput } from '@/ai/flows/scenario-generator-flow';
+import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 
 const formSchema = z.object({
@@ -26,8 +27,9 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function GenerateScenarioPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<ScenarioBlueprint | null>(null);
+  const [result, setResult] = useState<GeneratedScenarioOutput | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -42,11 +44,16 @@ export default function GenerateScenarioPage() {
   const onSubmit = async (values: FormValues) => {
     setIsLoading(true);
     setResult(null);
-    // In a real app, this would be a server action calling the AI model.
-    // For now, we'll call the local generator function.
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    const blueprint = generateScenario(values);
-    setResult(blueprint);
+    const response = await generateScenarioAction(values);
+    if (response.success) {
+      setResult(response.data);
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error Generating Scenario',
+        description: response.error,
+      });
+    }
     setIsLoading(false);
   };
 
