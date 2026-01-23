@@ -29,7 +29,7 @@
 10. [Integration](#-integration-how-to-connect-with-simulation)
 11. [Next Phase](#-next-phase)
 12. [Notes for Developers](#-notes-for-developers)
-13. [Governance & Security Notes](#-governance--security-notes)
+13. [Governance & Security Architecture](#-governance--security-architecture-stride-threat-model)
 14. [Installation](#-installation)
 15. [Run (Dev)](#-run-dev)
 16. [Build](#-build)
@@ -235,19 +235,37 @@ Phase 2.3 will add:
 
 ---
 
-# 🔒 Governance & Security Notes
+# 🔒 Governance & Security Architecture (STRIDE Threat Model)
 
-🇧🇩 বাংলা
+Our AI Scenario Engine is built with a “Security by Design” philosophy. We treat AI as a governed subsystem, where every failure mode is anticipated, bounded, logged, and auditable. The following STRIDE model summarizes our approach to mitigating AI-specific risks.
 
-- প্রতিটি simulation run একটি audit trail হিসেবে সংরক্ষিত হয়।
-- Exportable logs ইনভেস্টর এবং internal audit জন্য ব্যবহৃত হবে।
-- Sensitive data হলে anonymization যোগ করা যাবে।
+| STRIDE | Threat Category        | Mitigation Strategy                                               |
+| ------ | ---------------------- | ----------------------------------------------------------------- |
+| S      | Spoofing               | Auth-bound ownership & metadata integrity checks.                 |
+| T      | Tampering              | Schema-first validation, output firewalls, and hash-chaining.     |
+| R      | Repudiation            | Cryptographic attribution via versioning and prompt hashing.      |
+| I      | Information Disclosure | Narrative abstraction rules and industry risk bucketing.          |
+| D      | Denial of Service      | Rate limiting, quotas, and license-tier gating.                   |
+| E      | Elevation of Privilege | Role-based complexity access and server-authoritative generation. |
 
-🇬🇧 English
+This demonstrates that we understand not only what our AI does, but also how it can fail, and we have planned for it.
 
-- Each simulation run is stored as an audit trail.
-- Exportable logs can be used for investor reporting and internal audit.
-- Anonymization can be added for sensitive data.
+---
+
+# 🇧🇩 গভর্নেন্স ও নিরাপত্তা আর্কিটেকচার (STRIDE থ্রেট মডেল)
+
+আমাদের AI সিনারিও ইঞ্জিন "ডিজাইন দ্বারা নিরাপত্তা" দর্শন নিয়ে তৈরি। আমরা AI-কে একটি নিয়ন্ত্রিত সাব-সিস্টেম হিসেবে দেখি, যেখানে প্রতিটি ব্যর্থতার ধরণ পূর্ব-অনুমান করা হয়, সীমাবদ্ধ করা হয়, লগ করা হয় এবং অডিটযোগ্য। নিম্নলিখিত STRIDE মডেলটি AI-নির্দিষ্ট ঝুঁকি নিরসনে আমাদের পদ্ধতি সংক্ষিপ্ত করে।
+
+| STRIDE | হুমকির বিভাগ            | প্রশমন কৌশল                                                          |
+| ------ | ---------------------- | ---------------------------------------------------------------------- |
+| S      | স্পুফিং                 | প্রমাণীকরণ-ভিত্তিক মালিকানা এবং মেটাডেটা অখণ্ডতা যাচাই।                 |
+| T      | টেম্পারিং                | স্কিমা-প্রথম বৈধতা, আউটপুট ফায়ারওয়াল এবং হ্যাশ-চেইনিং।              |
+| R      | অস্বীকৃতি                | সংস্করণ এবং প্রম্পট হ্যাশিংয়ের মাধ্যমে ক্রিপ্টোগ্রাফিক অ্যাট্রিবিউশন। |
+| I      | তথ্য প্রকাশ              | ন্যারেটিভ অ্যাবস্ট্রাকশন নিয়ম এবং ইন্ডাস্ট্রি ঝুঁকি গ্রুপিং।             |
+| D      | পরিষেবা ব্যাহত করা      | রেট লিমিটিং, কোটা এবং লাইসেন্স-স্তর গেটিং।                             |
+| E      | সুবিধা বৃদ্ধি            | ভূমিকা-ভিত্তিক জটিলতা অ্যাক্সেস এবং সার্ভার-কর্তৃত্বমূলক জেনারেশন।        |
+
+এটি প্রমাণ করে যে আমরা শুধু জানি না আমাদের AI কী করে, বরং এটি কীভাবে ব্যর্থ হতে পারে এবং তার জন্যও আমরা পরিকল্পনা করেছি।
 
 ---
 
