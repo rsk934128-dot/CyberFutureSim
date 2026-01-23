@@ -11,7 +11,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslation } from '@/lib/i18n';
 import { useAnalytics } from '@/lib/analytics/context';
 import { buildScenarioRun } from '@/lib/analytics/engine';
-import type { AuditEntry } from '@/lib/analytics/models';
+import type { AuditEntry, AuditEvent } from '@/lib/analytics/models';
+
+// A simple, non-cryptographic hash function for demonstration
+const simpleHash = (str: string): string => {
+  let hash = 0;
+  if (str.length === 0) return hash.toString(16);
+  for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash |= 0; // Convert to 32bit integer
+  }
+  return hash.toString(16);
+};
 
 interface ScenarioViewProps {
   scenario: Scenario;
@@ -26,8 +38,17 @@ export function ScenarioView({ scenario, scenarioName }: ScenarioViewProps) {
   const [auditLog, setAuditLog] = useState<AuditEntry[]>([]);
   const startTimeRef = useRef<number>(0);
 
-  const addAuditEntry = useCallback((event: AuditEntry['event'], details?: string) => {
-    setAuditLog(prev => [...prev, { timestamp: Date.now(), event, details }]);
+  const addAuditEntry = useCallback((event: AuditEvent, details?: string) => {
+    setAuditLog(prev => {
+      const prevHash = prev.length > 0 ? prev[prev.length - 1].hash : null;
+      const timestamp = Date.now();
+      
+      const entryDataToHash = { timestamp, event, details, prevHash };
+      const hash = simpleHash(JSON.stringify(entryDataToHash));
+      
+      const newEntry: AuditEntry = { timestamp, event, details, hash, prevHash };
+      return [...prev, newEntry];
+    });
   }, []);
 
   const handleStart = useCallback(() => {
@@ -45,15 +66,24 @@ export function ScenarioView({ scenario, scenarioName }: ScenarioViewProps) {
 
   const handleReset = useCallback(() => {
     if (status !== 'not-started') {
-      const finalLog: AuditEntry[] = [...auditLog, { timestamp: Date.now(), event: 'reset' }];
+      const prevHash = auditLog.length > 0 ? auditLog[auditLog.length - 1].hash : null;
+      const timestamp = Date.now();
+      const event: AuditEvent = 'reset';
+      const details = undefined;
+      const entryDataToHash = { timestamp, event, details, prevHash };
+      const hash = simpleHash(JSON.stringify(entryDataToHash));
+      const finalEntry: AuditEntry = { timestamp, event, details, hash, prevHash };
+
+      const finalLog: AuditEntry[] = [...auditLog, finalEntry];
+
       if (metrics.timeline.length > 0) {
-        const run = buildScenarioRun(
-          scenario.name,
-          metrics.timeline,
-          finalLog,
-          startTimeRef.current
-        );
-        addRun(run);
+          const run = buildScenarioRun(
+              scenario.name,
+              metrics.timeline,
+              finalLog,
+              startTimeRef.current
+          );
+          addRun(run);
       }
     }
     setAuditLog([]);

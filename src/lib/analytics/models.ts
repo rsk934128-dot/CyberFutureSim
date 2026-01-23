@@ -9,6 +9,8 @@ export interface AuditEntry {
   timestamp: number;
   event: AuditEvent;
   details?: string;
+  hash: string;
+  prevHash: string | null;
 }
 
 export interface ScenarioMetricsSummary {

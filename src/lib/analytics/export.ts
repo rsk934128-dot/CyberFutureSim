@@ -47,6 +47,8 @@ export function exportAuditCSV(auditLog: AuditEntry[]) {
     'Timestamp': new Date(entry.timestamp).toISOString(),
     'Event': entry.event,
     'Details': entry.details || '',
+    'Hash': entry.hash,
+    'Previous Hash': entry.prevHash || 'null',
   }));
 
   const csv = Papa.unparse(data);
